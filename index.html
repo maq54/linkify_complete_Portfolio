@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Linkify - Cyber Link Hub | M.A.Q.</title>
+    <link rel="icon" href="img.jpeg" type="image/jpeg">
+    <style>
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #111111;
+            --bg-card: rgba(20, 20, 20, 0.8);
+            --text-primary: #00ff88;
+            --text-secondary: #ffffff;
+            --text-muted: #888888;
+            --accent: #00ff88;
+            --accent-secondary: #ff0080;
+            --border: rgba(0, 255, 136, 0.3);
+            --glow: 0 0 20px rgba(0, 255, 136, 0.3);
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #f0f0f0;
+            --bg-secondary: #ffffff;
+            --bg-card: rgba(255, 255, 255, 0.9);
+            --text-primary: #0066cc;
+            --text-secondary: #000000;
+            --text-muted: #666666;
+            --accent: #0066cc;
+            --accent-secondary: #cc0066;
+            --border: rgba(0, 102, 204, 0.3);
+            --glow: 0 0 20px rgba(0, 102, 204, 0.2);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Courier New', 'Fira Code', monospace;
+            background: var(--bg-primary);
+            color: var(--text-secondary);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+            transition: all 0.3s ease;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background:
+                radial-gradient(circle at 20% 20%, rgba(0, 255, 136, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 0, 128, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 60%, rgba(0, 255, 255, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; position: relative; }
+
+        .theme-switcher {
+            position: fixed; top: 20px; right: 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px; cursor: pointer; z-index: 1000;
+            transition: all 0.3s ease; backdrop-filter: blur(10px);
+        }
+
+        .theme-switcher:hover { box-shadow: var(--glow); transform: scale(1.05); }
+
+        .theme-icon { width: 24px; height: 24px; color: var(--accent); transition: all 0.3s ease; }
+
+        .header { text-align: center; margin-bottom: 40px; animation: glitchIn 1s ease-out; }
+
+        .logo {
+            font-size: 3rem; font-weight: bold; color: var(--text-primary);
+            text-shadow: 0 0 10px var(--accent), 0 0 20px var(--accent), 0 0 40px var(--accent);
+            margin-bottom: 10px; letter-spacing: 3px; position: relative;
+        }
+
+        .logo::before {
+            content: 'LINKIFY';
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            color: var(--accent-secondary); animation: glitch 2s infinite; z-index: -1;
+        }
+
+        .tagline {
+            color: var(--text-muted); font-size: 1rem; font-family: monospace; opacity: 0.8; letter-spacing: 1px;
+        }
+
+        .tagline::before { content: '> '; color: var(--accent); }
+
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            animation: fadeIn 1s ease-out 0.3s both;
+        }
+
+        .bento-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            text-decoration: none;
+            color: var(--text-secondary);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .bento-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 136, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .bento-item:hover::before { left: 100%; }
+
+        .bento-item:hover { transform: translateY(-5px); box-shadow: var(--glow); border-color: var(--accent); }
+
+        .bento-item::after {
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            border: 1px solid var(--accent); border-radius: 8px; opacity: 0; transition: opacity 0.3s ease;
+        }
+
+        .bento-item:hover::after { opacity: 1; animation: borderGlow 1s ease-out; }
+
+        .item-icon { font-size: 24px; margin-bottom: 8px; color: var(--accent); filter: drop-shadow(0 0 5px var(--accent)); }
+
+        .item-icon img {
+    filter: drop-shadow(0 0 6px var(--accent));
+
+    .glow-light img {
+    filter: drop-shadow(0 0 8px #00ff88)
+            drop-shadow(0 0 16px #00ff88);
+}
+
+}
+
+
+        .item-title {
+            font-size: 0.9rem; font-weight: bold; margin-bottom: 4px; color: var(--text-primary);
+            text-align: center; letter-spacing: 1px;
+        }
+
+        .item-description { font-size: 0.7rem; color: var(--text-muted); text-align: center; line-height: 1.4; }
+
+        .terminal-line {
+            position: fixed; bottom: 20px; left: 20px; font-family: monospace; font-size: 0.8rem;
+            color: var(--accent); opacity: 0.6; z-index: 1000;
+        }
+
+        .terminal-line::before { content: '$ '; color: var(--accent); }
+
+        .cursor { animation: blink 1s infinite; }
+
+        .section-heading {
+            text-align: center;
+            color: var(--text-primary);
+            margin: 30px 0 15px;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 2px;
+            font-size: 1.05rem;
+        }
+
+        .spacer { height: 18px; }
+
+        @keyframes glitchIn {
+            0% { opacity: 0; transform: translateY(-20px); filter: blur(5px); }
+            50% { opacity: 0.5; transform: translateY(5px); }
+            100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+
+        @keyframes glitch {
+            0%,100% { transform: translate(0); }
+            10% { transform: translate(-2px,-2px); } 20% { transform: translate(2px,2px); }
+            30% { transform: translate(-2px,2px); } 40% { transform: translate(2px,-2px); }
+            50% { transform: translate(-2px,-2px); } 60% { transform: translate(2px,2px); }
+            70% { transform: translate(-2px,2px); } 80% { transform: translate(2px,-2px); }
+            90% { transform: translate(-2px,-2px); }
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        @keyframes borderGlow {
+            0% { box-shadow: 0 0 5px var(--accent); }
+            50% { box-shadow: 0 0 20px var(--accent), 0 0 30px var(--accent); }
+            100% { box-shadow: 0 0 5px var(--accent); }
+        }
+
+        @keyframes blink { 0%,50% { opacity: 1; } 51%,100% { opacity: 0; } }
+
+        @media (max-width: 768px) {
+            .bento-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+            .bento-item { height: 100px; padding: 15px; }
+            .logo { font-size: 2.5rem; }
+            .item-title { font-size: 0.8rem; }
+            .item-description { font-size: 0.65rem; }
+        }
+
+        @media (max-width: 480px) {
+            .bento-grid { grid-template-columns: repeat(2, 1fr); }
+            .bento-item { height: 90px; padding: 12px; }
+            .logo { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="theme-switcher" onclick="toggleTheme()">
+        <div class="theme-icon">🌓</div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <div style="display:flex; justify-content:center; align-items:center; gap:15px;">
+    <h1 class="logo">LINKIFY</h1>
+    <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Telegram-Animated-Emojis/main/People/Man%20Technologist.webp"
+         alt="Man Technologist"
+         width="55"
+         height="55"
+         style="filter: drop-shadow(0 0 10px var(--accent));">
+</div>
+
+            <!-- updated tagline as requested (in caps) -->
+            <p class="tagline">MY COMPLETE PORTFOLIO</p>
+        </div>
+
+        <!-- main grid -->
+        <div class="bento-grid">
+            <a href="https://linkedin.com/in/ammaarquadri" class="bento-item" target="_blank">
+                <div class="item-icon">
+                    <img src="https://cdn-icons-png.flaticon.com/512/174/174857.png" alt="LinkedIn Logo" style="width: 32px; height: 32px;">
+                </div>
+                <h3 class="item-title">LINKEDIN</h3>
+                <p class="item-description">Network Node</p>
+            </a>
+
+            <a href="https://github.com/ammaarquadri" class="bento-item" target="_blank">
+                <div class="item-icon">
+                    <img src="https://cdn-icons-png.flaticon.com/512/25/25231.png" alt="GitHub Logo" style="width: 32px; height: 32px;">
+                </div>
+                <h3 class="item-title">GITHUB</h3>
+                <p class="item-description">Code Repository</p>
+            </a>
+
+            <a href="https://t.me/kira_765" class="bento-item" target="_blank">
+                <div class="item-icon">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2111/2111646.png" alt="Telegram Logo" style="width: 32px; height: 32px;">
+                </div>
+                <h3 class="item-title">TELEGRAM</h3>
+                <p class="item-description">Direct Chat</p>
+            </a>
+
+            <a href="mailto:muhammadammaarquadri@gmail.com" class="bento-item" target="_blank">
+                <div class="item-icon">
+                    <img src="https://cdn-icons-png.flaticon.com/512/561/561127.png" alt="Email Icon" style="width: 32px; height: 32px;">
+                </div>
+                <h3 class="item-title">EMAIL</h3>
+                <p class="item-description">Direct Channel</p>
+            </a>
+
+            <a href="https://instagram.com/__maq765__" class="bento-item" target="_blank">
+                <div class="item-icon">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2111/2111463.png" alt="Instagram Logo" style="width: 32px; height: 32px;">
+                </div>
+                <h3 class="item-title">INSTAGRAM</h3>
+                <p class="item-description">Visual Feed</p>
+            </a>
+
+            <a href="https://ammaarquadri.vercel.app/" class="bento-item" target="_blank">
+                <div class="item-icon">
+                    <img src="https://cdn-icons-png.flaticon.com/512/1055/1055687.png" alt="Portfolio Icon" style="width: 32px; height: 32px;">
+                </div>
+                <h3 class="item-title">PORTFOLIO</h3>
+                <p class="item-description">Data Archive</p>
+            </a>
+
+            <a href="https://certificates-portfolio-ammaarquadri.vercel.app/" class="bento-item" target="_blank">
+                <div class="item-icon">
+                    <img src="https://cdn-icons-png.flaticon.com/512/3209/3209265.png" alt="Certificate Icon" style="width: 32px; height: 32px;">
+                </div>
+                <h3 class="item-title">CERTIFICATES</h3>
+                <p class="item-description">Verified Credentials</p>
+            </a>
+
+
+        </div>
+
+        <!-- spacer + section heading -->
+        <div class="spacer"></div>
+        <h2 class="section-heading">MORE WEB DEVELOPMENT PROJECTS</h2>
+
+        <!-- projects grid (uses same bento-item style/structure you provided) -->
+        <div class="bento-grid" style="margin-top: 8px;">
+            <!-- Example uses the same structure you gave; replace href values with actual project links -->
+
+            <a href="https://gaming-website-ammaarquadri.vercel.app/" class="bento-item" target="_blank">
+    <div class="item-icon">
+        <img src="https://cdn-icons-png.flaticon.com/512/727/727245.png" alt="Gaming Controller Icon" style="width: 32px; height: 32px;">
+    </div>
+    <h3 class="item-title">Gaming Website</h3>
+    <p class="item-description">Immersive Gaming UI</p>
+</a>
+
+
+            <a href="https://glowing-effect-social-ammaarquadri.vercel.app/" class="bento-item" target="_blank">
+                <div class="item-icon">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2645/2645897.png" alt="Card UI Icon" style="width: 32px; height: 32px;">
+                </div>
+                <h3 class="item-title">Glowing Card Effect</h3>
+                <p class="item-description">Hover Glow Card</p>
+            </a>
+
+                        <a href="https://best-loginpage-ammaarquadri.vercel.app/" class="bento-item" target="_blank">
+                <div class="item-icon">
+                    <img src="https://cdn-icons-png.flaticon.com/512/3064/3064197.png" alt="Auth Icon" style="width: 32px; height: 32px;">
+
+                </div>
+                <h3 class="item-title">Best Login Page (AuthScreen)</h3>
+                <p class="item-description">Interactive Auth UI</p>
+            </a>
+
+            <a href="https://maq-slider-ammaarquadri.vercel.app/" class="bento-item" target="_blank">
+                <div class="item-icon">
+                    <img src="https://cdn-icons-png.flaticon.com/512/1829/1829586.png" alt="Slider Icon" style="width: 32px; height: 32px;">
+                </div>
+                <h3 class="item-title">Animation Slider</h3>
+                <p class="item-description">UI Animation Demo</p>
+            </a>
+
+            <a href="https://stellarvortexanimation-ammaarquadri.vercel.app/" class="bento-item" target="_blank">
+                <div class="item-icon">
+                    <img src="https://cdn-icons-png.flaticon.com/512/786/786205.png" alt="Galaxy Icon" style="width: 32px; height: 32px;">
+                </div>
+                <h3 class="item-title">Stellar Vortex Animation</h3>
+                <p class="item-description">Canvas Particle FX</p>
+            </a>
+
+            <a href="https://3d-electric-cards-ammaarquadri.vercel.app/" class="bento-item" target="_blank">
+                <div class="item-icon">
+                    <img src="https://cdn-icons-png.flaticon.com/512/1087/1087840.png" alt="Electric Icon" style="width: 32px; height: 32px;">
+                </div>
+                <h3 class="item-title">3D Electric Cards</h3>
+                <p class="item-description">3D Card Effects</p>
+            </a>
+
+
+
+            <a href="https://solar-system-explorer-ammaarquadri.vercel.app/" class="bento-item" target="_blank">
+                <div class="item-icon">
+                    <img src="https://cdn-icons-png.flaticon.com/512/3212/3212608.png" alt="Solar System Icon" style="width: 32px; height: 32px;">
+                </div>
+                <h3 class="item-title">Solar System Explorer</h3>
+                <p class="item-description">Interactive Orbit Demo</p>
+            </a>
+
+            <a href="https://star-particle-animation-ammaar-quadri.vercel.app/" class="bento-item" target="_blank">
+                <div class="item-icon">
+                    <img src="https://cdn-icons-png.flaticon.com/512/616/616490.png" alt="Stars Icon" style="width: 32px; height: 32px;">
+                </div>
+                <h3 class="item-title">Star Particle Animation</h3>
+                <p class="item-description">Particle Stars</p>
+            </a>
+
+
+            <a href="https://glowing-productcard-ammaarquadri.vercel.app/" class="bento-item" target="_blank">
+                <div class="item-icon">
+                    <img src="https://cdn-icons-png.flaticon.com/512/3081/3081559.png" alt="Product Icon" style="width: 32px; height: 32px;">
+                </div>
+                <h3 class="item-title">Glowing Product Card</h3>
+                <p class="item-description">Product UI Demo</p>
+            </a>
+
+            <a href="https://glowing-loginform-ammaarquadri.vercel.app/" class="bento-item" target="_blank">
+                <div class="item-icon">
+                    <img src="https://cdn-icons-png.flaticon.com/512/1048/1048943.png" alt="Spotlight Icon" style="width:32px;height:32px;">
+                </div>
+                <h3 class="item-title">Glowing Light Login Form</h3>
+                <p class="item-description">Neon Auth UI</p>
+            </a>
+
+            <a href="https://heartanimation-ammaarquadri.vercel.app/" class="bento-item" target="_blank">
+                <div class="item-icon">
+                    <img src="https://cdn-icons-png.flaticon.com/512/1077/1077035.png" alt="Glowing Heart Icon" style="width: 32px; height: 32px;">
+                </div>
+                <h3 class="item-title">Glowing Heart Animation</h3>
+                <p class="item-description">SVG Heart FX</p>
+            </a>
+
+
+
+            <a href="https://lovemevalentine-ammaarquadri.vercel.app/" class="bento-item" target="_blank">
+                <div class="item-icon">
+                    <img src="https://cdn-icons-png.flaticon.com/512/833/833472.png" alt="Heart Icon" style="width: 32px; height: 32px;">
+
+                </div>
+                <h3 class="item-title">Love Me Valentine</h3>
+                <p class="item-description">Holiday Themed UI</p>
+            </a>
+
+
+            <a href="https://animated-loginform-ammaarquadri.vercel.app/" class="bento-item" target="_blank">
+                <div class="item-icon">
+                    <img src="https://cdn-icons-png.flaticon.com/512/1828/1828461.png" alt="Form Icon" style="width: 32px; height: 32px;">
+                </div>
+                <h3 class="item-title">Animated Login Form</h3>
+                <p class="item-description">Animated Auth Flow</p>
+            </a>
+
+            <a href="https://animated-tesla-landingpage-sample-ammaarquadri.vercel.app/" class="bento-item" target="_blank">
+                <div class="item-icon">
+                    <img src="https://cdn-icons-png.flaticon.com/512/741/741407.png" alt="Electric Car Icon" style="width: 32px; height: 32px;">
+                </div>
+                <h3 class="item-title">Animated Tesla Landing Page</h3>
+                <p class="item-description">Landing Page Clone</p>
+            </a>
+           
+        </div>
+    </div>
+
+    <div class="terminal-line">
+        accessing neural_links.db<span class="cursor">_</span>
+    </div>
+
+    <script>
+        let currentTheme = 'dark';
+
+        function toggleTheme() {
+            currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', currentTheme);
+
+            // Update theme icon
+            const themeIcon = document.querySelector('.theme-icon');
+            themeIcon.textContent = currentTheme === 'dark' ? '🌓' : '☀️';
+
+            // Add glitch effect to theme switcher
+            const switcher = document.querySelector('.theme-switcher');
+            switcher.style.animation = 'glitch 0.3s ease-out';
+            setTimeout(() => { switcher.style.animation = ''; }, 300);
+        }
+
+        // Initialize theme + effects
+        document.addEventListener('DOMContentLoaded', function() {
+            const bentoItems = document.querySelectorAll('.bento-item');
+
+            bentoItems.forEach((item, index) => {
+                item.style.animationDelay = `${index * 0.05}s`;
+
+                // Add cyber click effect
+                item.addEventListener('click', function(e) {
+                    const glitch = document.createElement('div');
+                    glitch.style.position = 'absolute';
+                    glitch.style.top = '0';
+                    glitch.style.left = '0';
+                    glitch.style.width = '100%';
+                    glitch.style.height = '100%';
+                    glitch.style.background = 'rgba(0, 255, 136, 0.2)';
+                    glitch.style.animation = 'glitch 0.2s ease-out';
+                    glitch.style.pointerEvents = 'none';
+
+                    item.appendChild(glitch);
+
+                    setTimeout(() => { glitch.remove(); }, 200);
+                });
+            });
+
+            // Terminal text animation
+            const terminalTexts = [
+                'accessing neural_links.db',
+                'connection established...',
+                'loading interface modules',
+                'ready for data transfer',
+                'transferring neural data...',
+                'synchronizing with neural network',
+            ];
+
+            let textIndex = 0;
+            const terminalLine = document.querySelector('.terminal-line');
+
+            setInterval(() => {
+                textIndex = (textIndex + 1) % terminalTexts.length;
+                terminalLine.innerHTML = terminalTexts[textIndex] + '<span class="cursor">_</span>';
+            }, 3000);
+        });
+    </script>
+    <div style="
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:25px;
+    max-width:700px;
+    margin:60px auto 30px;
+    text-align:left;
+    color:var(--text-muted);
+    font-family:monospace;
+    flex-wrap:wrap;
+">
+
+    <!-- Left: Love Letter -->
+    <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Smilies/Love%20Letter.png"
+         alt="Love Letter"
+         width="80"
+         height="80" />
+
+    <!-- Center: Text -->
+    <p style="font-size:20px; margin:0; white-space:nowrap;">
+        Made with 
+        <span style="color:var(--accent);">❤</span> 
+                by <strong style="color:var(--text-primary);">Ammaar Quadri</strong>
+    </p>
+
+    <!-- Right: Profile Pic -->
+    <img src="https://github.com/ammaarquadri/ammaarquadri/raw/main/M.A.Q..png"
+         alt="Ammaar Quadri"
+         width="80"
+         height="80"
+         style="
+            border-radius:50%;
+            box-shadow:0 0 10px var(--accent);
+         ">
+</div>
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:3a8296,100:091519&height=100&section=footer&text=Thanks%20for%20Visiting%20👋🏻&fontSize=25&fontColor=61DAFB&animation=twinkling"
+     style="width:100%; display:block;" />
+
+</body>
+</html>
